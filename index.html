@@ -1,197 +1,349 @@
+
 <!DOCTYPE html>
-
-<html lang="ru">
-
+<html lang="en">
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#030204">
 <title>lost in bloom</title>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-
-*{box-sizing:border-box}
-
-body{
-
-margin:0;background:#030204;color:#ff6ba9;
-
-font-family:monospace;overflow:hidden;
-
-height:100vh;height:100dvh;
-
+* {
+  box-sizing: border-box;
 }
 
-canvas{position:absolute;inset:0;width:100%;height:100%}
-
-.ui{
-
-position:absolute;bottom:35px;width:100%;
-
-text-align:center;z-index:2;
-
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #030204;
+  color: #ff78b5;
+  font-family: monospace;
 }
 
-h1{font-size:19px;letter-spacing:5px;font-weight:400}
-
-p{font-size:10px;letter-spacing:3px;color:#a86a89}
-
-button{
-
-margin-top:15px;padding:13px 28px;
-
-background:transparent;border:1px solid #e94b91;
-
-color:#ff85ba;font-family:monospace;
-
-letter-spacing:2px;border-radius:2px;
-
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
+.interface {
+  position: absolute;
+  bottom: max(35px, env(safe-area-inset-bottom));
+  width: 100%;
+  text-align: center;
+  z-index: 2;
+}
+
+h1 {
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 6px;
+  color: #ff8cbe;
+  text-shadow: 0 0 12px #ff2585;
+}
+
+p {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #a76b89;
+}
+
+button {
+  margin-top: 17px;
+  padding: 13px 27px;
+  background: transparent;
+  border: 1px solid #e94b91;
+  color: #ff91c4;
+  font-family: monospace;
+  letter-spacing: 2px;
+  border-radius: 2px;
+}
+
+button:active {
+  background: #391025;
+}
 </style>
-
 </head>
 
 <body>
 
 <canvas id="flower"></canvas>
 
-<div class="ui">
-
-<h1>LOST IN BLOOM</h1>
-
-<p>some things grow in silence</p>
-
-<button onclick="restart()">BLOOM AGAIN ↗</button>
-
+<div class="interface">
+  <h1>LOST IN BLOOM</h1>
+  <p>some things grow in silence</p>
+  <button onclick="restart()">BLOOM AGAIN ↗</button>
 </div>
 
 <script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
 
-const tg=window.Telegram.WebApp;
+const canvas = document.getElementById("flower");
+const ctx = canvas.getContext("2d");
 
-tg.ready();tg.expand();
+let W, H;
+let points = [];
+let progress = 0;
 
-const canvas=document.getElementById("flower");
-
-const ctx=canvas.getContext("2d");
-
-let W,H,points=[],progress=0;
-
-const snippets=[
-
-"def bloom():","import love","return beauty",
-
-"while alive:","  grow()","petals = 8",
-
-"if heart:","  blossom()","dream = True",
-
-"phi = math.pi","create_magic()","life = art",
-
-"remember(me)","softly.grow()"
-
+const snippets = [
+  "def bloom():",
+  "import love",
+  "return beauty",
+  "while alive:",
+  "  grow()",
+  "petals = 6",
+  "if heart:",
+  "  blossom()",
+  "dream = True",
+  "phi = math.pi",
+  "create_magic()",
+  "life = art",
+  "remember(me)",
+  "softly.grow()",
+  "never.fade()",
+  "love = infinity"
 ];
 
-function resize(){
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-const dpr=Math.min(devicePixelRatio||1,2);
+  W = window.innerWidth;
+  H = window.innerHeight;
 
-W=innerWidth;H=innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
 
-canvas.width=W*dpr;canvas.height=H*dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-ctx.setTransform(dpr,0,0,dpr,0,0);
-
-create();
-
+  createFlower();
 }
 
-function create(){
+function createFlower() {
+  points = [];
 
-points=[];
+  const cx = W / 2;
+  const cy = H * 0.39;
 
-const cx=W/2,cy=H*.40;
+  for (let i = 0; i < 6500; i++) {
+    const petal = Math.floor(Math.random() * 6);
+    const angle = -Math.PI / 2 + petal * Math.PI / 3;
 
-for(let i=0;i<5200;i++){
+    const t = 0.03 + Math.random() * 0.94;
+    const length = petal % 2 === 0 ? 150 : 135;
 
-const t=Math.random()*Math.PI*2;
+    const width = 39 * Math.pow(Math.sin(Math.PI * t), 0.85);
+    const side = (Math.random() - 0.5) * 2 * width;
 
-const r=155*Math.cos(4*t);
+    const along = t * length;
 
-const s=Math.sqrt(Math.random());
+    const x = cx
+      + Math.cos(angle) * along
+      - Math.sin(angle) * side;
 
-const x=cx+r*Math.cos(t)*s;
+    const y = cy
+      + Math.sin(angle) * along
+      + Math.cos(angle) * side;
 
-const y=cy+r*Math.sin(t)*s;
-
-points.push({
-
-x,y,delay:Math.random()*.55,
-
-size:Math.random()*2+1,
-
-text:snippets[Math.floor(Math.random()*snippets.length)],
-
-color:Math.random()>.45?"#ff398e":"#ffc0dc"
-
-});
-
+    points.push({
+      x,
+      y,
+      delay: Math.random() * 0.20,
+      size: Math.random() * 1.4 + 0.8,
+      text: snippets[Math.floor(Math.random() * snippets.length)],
+      color: Math.random() > 0.48
+        ? "#ff398e"
+        : "#ffc5df"
+    });
+  }
 }
 
+function drawContours() {
+  const cx = W / 2;
+  const cy = H * 0.39;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+
+    ctx.rotate(-Math.PI / 2 + i * Math.PI / 3);
+
+    const L = i % 2 === 0 ? 150 : 135;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+
+    ctx.bezierCurveTo(
+      L * 0.22, -39,
+      L * 0.72, -43,
+      L, 0
+    );
+
+    ctx.bezierCurveTo(
+      L * 0.72, 43,
+      L * 0.22, 39,
+      0, 0
+    );
+
+    ctx.closePath();
+
+    ctx.strokeStyle = "#ff91c7";
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = "#ff1680";
+    ctx.shadowBlur = 16;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+  ctx.shadowBlur = 0;
 }
 
-function restart(){progress=0}
+function drawStamens() {
+  const cx = W / 2;
+  const cy = H * 0.39;
 
-function draw(){
+  ctx.save();
 
-ctx.clearRect(0,0,W,H);
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + i * Math.PI * 0.4;
+    const x = cx + Math.cos(a) * 40;
+    const y = cy + Math.sin(a) * 40;
 
-progress=Math.min(1,progress+.025);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.quadraticCurveTo(
+      cx + Math.cos(a) * 20,
+      cy + Math.sin(a) * 20,
+      x, y
+    );
 
-const cx=W/2,cy=H*.40;
+    ctx.strokeStyle = "#ff9bc9";
+    ctx.lineWidth = 1.3;
+    ctx.shadowColor = "#ff1680";
+    ctx.shadowBlur = 8;
+    ctx.stroke();
 
-points.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffb4d5";
+    ctx.fill();
+  }
 
-const v=Math.max(0,Math.min(1,(progress-p.delay)/.45));
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff0f7";
+  ctx.shadowColor = "#ff1680";
+  ctx.shadowBlur = 16;
+  ctx.fill();
 
-const e=1-Math.pow(1-v,3);
-
-const x=cx+(p.x-cx)*e;
-
-const y=cy+(p.y-cy)*e;
-
-ctx.globalAlpha=v*.85;
-
-ctx.fillStyle=p.color;
-
-ctx.shadowColor="#ff1680";
-
-ctx.shadowBlur=6;
-
-ctx.font=`${p.size+5}px monospace`;
-
-ctx.fillText(p.text,x,y);
-
-});
-
-ctx.globalAlpha=1;
-
-ctx.shadowBlur=0;
-
-requestAnimationFrame(draw);
-
+  ctx.restore();
+  ctx.shadowBlur = 0;
 }
 
-window.addEventListener("resize",resize);
+function drawStem() {
+  const cx = W / 2;
+  const cy = H * 0.39;
 
-resize();draw();
+  ctx.save();
 
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 10);
+  ctx.bezierCurveTo(
+    cx - 8, cy + 100,
+    cx + 12, cy + 160,
+    cx + 4, cy + 215
+  );
+
+  ctx.strokeStyle = "#b83c79";
+  ctx.lineWidth = 2;
+  ctx.shadowColor = "#ff1680";
+  ctx.shadowBlur = 10;
+  ctx.stroke();
+
+  // Leaves
+
+  for (let i = 0; i < 2; i++) {
+    ctx.save();
+
+    ctx.translate(cx, cy + 125 + i * 30);
+    ctx.rotate(i === 0 ? -0.5 : 0.5);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-55, -45, -85, -12);
+    ctx.quadraticCurveTo(-48, 25, 0, 0);
+
+    ctx.strokeStyle = "#e65b9c";
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+  ctx.shadowBlur = 0;
+}
+
+function restart() {
+  progress = 0;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  progress = Math.min(1, progress + 0.025);
+
+  const cx = W / 2;
+  const cy = H * 0.39;
+
+  points.forEach(p => {
+    const v = Math.max(
+      0,
+      Math.min(1, (progress - p.delay) / 0.65)
+    );
+
+    const ease = 1 - Math.pow(1 - v, 3);
+
+    const x = cx + (p.x - cx) * ease;
+    const y = cy + (p.y - cy) * ease;
+
+    ctx.globalAlpha = v * 0.85;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = "#ff1680";
+    ctx.shadowBlur = 7;
+
+    ctx.font = `${p.size + 5}px monospace`;
+    ctx.fillText(p.text, x, y);
+  });
+
+  if (progress > 0.55) {
+    ctx.globalAlpha = Math.min(1, (progress - 0.55) * 2.5);
+    drawContours();
+    drawStamens();
+    drawStem();
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener("resize", resize);
+
+resize();
+draw();
 </script>
 
 </body>
-
 </html>
